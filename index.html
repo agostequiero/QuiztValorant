@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Valo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --bg: #081119;
+        --panel: rgba(10, 18, 28, 0.72);
+        --panel-strong: rgba(9, 16, 26, 0.88);
+        --border: rgba(130, 218, 255, 0.2);
+        --text: #f7fbff;
+        --muted: #a8b8cc;
+        --accent: #ff4655;
+        --accent-soft: rgba(255, 70, 85, 0.25);
+        --cyan: #76f3ff;
+        --cyan-soft: rgba(118, 243, 255, 0.28);
+        --success: #77ffae;
+        --danger: #ff7f96;
+        --shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+        --radius: 24px;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        min-height: 100vh;
+        font-family: "Rajdhani", sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        overflow: hidden;
+    }
+
+    body::before,
+    body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    body::before {
+        background:
+        linear-gradient(145deg, rgba(8, 17, 25, 0.35), rgba(8, 17, 25, 0.82)),
+        url("https://images.adsttc.com/media/images/6250/5209/3e4b/315d/6d00/0013/newsletter/haven4.jpg") center/cover no-repeat;
+        filter: blur(8px) saturate(1.15);
+        transform: scale(1.08);
+        z-index: -3;
+    }
+
+    body::after {
+        background:
+        radial-gradient(circle at top, rgba(118, 243, 255, 0.16), transparent 36%),
+        radial-gradient(circle at bottom, rgba(255, 70, 85, 0.18), transparent 34%),
+        rgba(4, 10, 18, 0.54);
+        z-index: -2;
+    }
+
+    .ambient {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .ambient span {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        filter: blur(26px);
+        opacity: 0.28;
+        animation: drift 14s infinite ease-in-out;
+    }
+
+    .ambient span:nth-child(1) {
+        top: 8%;
+        left: 8%;
+        background: rgba(255, 70, 85, 0.38);
+    }
+
+    .ambient span:nth-child(2) {
+        top: 18%;
+        right: 10%;
+        background: rgba(118, 243, 255, 0.34);
+        animation-delay: -4s;
+    }
+
+    .ambient span:nth-child(3) {
+        bottom: 10%;
+        left: 15%;
+        background: rgba(118, 243, 255, 0.22);
+        animation-delay: -8s;
+    }
+
+    .ambient span:nth-child(4) {
+        bottom: 4%;
+        right: 12%;
+        background: rgba(255, 70, 85, 0.28);
+        animation-delay: -2s;
+    }
+
+    .app {
+        position: relative;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 22px 16px 88px;
+    }
+
+    .shell {
+        width: min(100%, 980px);
+        display: grid;
+        gap: 18px;
+    }
+
+    .topbar {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        text-align: center;
+    }
+
+    .title {
+        font-family: "Orbitron", sans-serif;
+        font-size: clamp(2.6rem, 8vw, 5rem);
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #fff;
+        text-shadow:
+        0 0 8px rgba(255, 255, 255, 0.6),
+        0 0 18px rgba(118, 243, 255, 0.45),
+        0 0 28px rgba(255, 70, 85, 0.42);
+    }
+
+    .progress-text {
+        color: var(--muted);
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .progress-bar {
+        width: min(100%, 500px);
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .progress-bar > span {
+        display: block;
+        width: 5%;
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--cyan));
+        box-shadow: 0 0 16px rgba(118, 243, 255, 0.35);
+        transition: width 0.45s ease;
+    }
+
+    .card {
+        position: relative;
+        background: linear-gradient(180deg, rgba(13, 23, 36, 0.82), rgba(6, 13, 22, 0.92));
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(16px);
+        overflow: hidden;
+        min-height: 420px;
+    }
+
+    .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+        linear-gradient(120deg, rgba(255, 70, 85, 0.08), transparent 24%),
+        linear-gradient(300deg, rgba(118, 243, 255, 0.08), transparent 28%);
+        pointer-events: none;
+    }
+
+    .screen {
+        display: none;
+        padding: 28px 18px 26px;
+        min-height: 420px;
+    }
+
+    .screen.active {
+        display: grid;
+        animation: enter 0.45s ease;
+    }
+
+    .quiz-screen {
+        align-content: center;
+        gap: 22px;
+    }
+
+    .question {
+        font-size: clamp(1.65rem, 4vw, 2.65rem);
+        font-weight: 700;
+        line-height: 1.1;
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    .options {
+        display: grid;
+        gap: 14px;
+    }
+
+    .option-btn,
+    .restart-btn {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+        color: var(--text);
+        padding: 16px 18px;
+        font: inherit;
+        font-size: clamp(1.05rem, 3vw, 1.28rem);
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+        touch-action: manipulation;
+    }
+
+    .option-btn:hover,
+    .option-btn:focus-visible,
+    .restart-btn:hover,
+    .restart-btn:focus-visible {
+        transform: translateY(-2px) scale(1.01);
+        border-color: rgba(118, 243, 255, 0.55);
+        box-shadow: 0 0 18px rgba(118, 243, 255, 0.18);
+        outline: none;
+    }
+
+    .option-btn.correct {
+        background: linear-gradient(180deg, rgba(119, 255, 174, 0.24), rgba(119, 255, 174, 0.08));
+        border-color: rgba(119, 255, 174, 0.6);
+        box-shadow: 0 0 24px rgba(119, 255, 174, 0.22);
+    }
+
+    .option-btn.wrong {
+        background: linear-gradient(180deg, rgba(255, 70, 85, 0.24), rgba(255, 70, 85, 0.08));
+        border-color: rgba(255, 127, 150, 0.55);
+        box-shadow: 0 0 22px rgba(255, 70, 85, 0.2);
+    }
+
+    .feedback {
+        min-height: 32px;
+        text-align: center;
+        font-size: 1.08rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .feedback.success {
+        color: var(--success);
+        text-shadow: 0 0 16px rgba(119, 255, 174, 0.28);
+    }
+
+    .feedback.error {
+        color: var(--danger);
+        text-shadow: 0 0 16px rgba(255, 70, 85, 0.22);
+    }
+
+    .result-screen {
+        align-content: center;
+        justify-items: center;
+        gap: 16px;
+        text-align: center;
+    }
+
+    .result-screen.victory {
+        animation: epicIn 0.9s cubic-bezier(.2,.9,.15,1);
+    }
+
+    .result-badge {
+        font-family: "Orbitron", sans-serif;
+        font-size: clamp(3rem, 10vw, 6rem);
+        line-height: 0.9;
+        color: #fff;
+        text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.65),
+        0 0 28px rgba(118, 243, 255, 0.34),
+        0 0 38px rgba(255, 70, 85, 0.34);
+    }
+
+    .rank {
+        font-family: "Orbitron", sans-serif;
+        font-size: clamp(1.6rem, 6vw, 3rem);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        text-shadow: 0 0 18px rgba(118, 243, 255, 0.34);
+    }
+
+    .message {
+        max-width: 30ch;
+        font-size: clamp(1.2rem, 3.6vw, 1.55rem);
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .scorebar-label {
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.95rem;
+    }
+
+    .scorebar {
+        font-family: "Orbitron", sans-serif;
+        font-size: clamp(1rem, 3vw, 1.2rem);
+        letter-spacing: 0.18em;
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .restart-btn {
+        min-width: min(100%, 280px);
+        background: linear-gradient(90deg, rgba(255, 70, 85, 0.22), rgba(118, 243, 255, 0.22));
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+    }
+
+    .hud {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        z-index: 3;
+        padding: 12px 14px;
+        min-width: 156px;
+        border-radius: 18px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(118, 243, 255, 0.2);
+        box-shadow: 0 18px 34px rgba(0, 0, 0, 0.32);
+        backdrop-filter: blur(14px);
+    }
+
+    .hud-label {
+        color: var(--muted);
+        font-size: 0.92rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .hud-score {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.45rem;
+        color: #fff;
+        text-shadow: 0 0 14px rgba(118, 243, 255, 0.25);
+    }
+
+    .particles {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .particle,
+    .confetti {
+        position: absolute;
+        top: -10vh;
+        border-radius: 999px;
+        opacity: 0;
+    }
+
+    .particle {
+        width: 8px;
+        height: 8px;
+        background: radial-gradient(circle, rgba(118, 243, 255, 0.95), rgba(118, 243, 255, 0));
+        box-shadow: 0 0 14px rgba(118, 243, 255, 0.55);
+        animation: fall linear forwards;
+    }
+
+    .confetti {
+        width: 10px;
+        height: 18px;
+        animation: confettiFall linear forwards;
+    }
+
+    .victory-glow {
+        position: absolute;
+        inset: auto 12% 6% 12%;
+        height: 120px;
+        background: radial-gradient(circle, rgba(118, 243, 255, 0.24), transparent 58%);
+        filter: blur(28px);
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+    }
+
+    .result-screen.victory .victory-glow {
+        opacity: 1;
+    }
+
+    @keyframes enter {
+        from {
+        opacity: 0;
+        transform: translateY(12px);
+        }
+        to {
+        opacity: 1;
+        transform: translateY(0);
+        }
+    }
+
+    @keyframes epicIn {
+        0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(24px);
+        }
+        60% {
+        opacity: 1;
+        transform: scale(1.03) translateY(-4px);
+        }
+        100% {
+        transform: scale(1) translateY(0);
+        }
+    }
+
+    @keyframes drift {
+        0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        }
+        50% {
+        transform: translate3d(14px, -20px, 0) scale(1.08);
+        }
+    }
+
+    @keyframes fall {
+        0% {
+        transform: translate3d(0, -10vh, 0) scale(0.4);
+        opacity: 0;
+        }
+        12% {
+        opacity: 1;
+        }
+        100% {
+        transform: translate3d(var(--drift), 110vh, 0) scale(1.1);
+        opacity: 0;
+        }
+    }
+
+    @keyframes confettiFall {
+        0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+        }
+        10% {
+        opacity: 1;
+        }
+        100% {
+        transform: translate3d(var(--drift), 110vh, 0) rotate(720deg);
+        opacity: 0;
+        }
+    }
+
+    @media (min-width: 720px) {
+        .screen {
+        padding: 38px 42px 34px;
+        }
+
+        .options {
+        grid-template-columns: 1fr 1fr;
+        }
+
+        .hud {
+        right: 22px;
+        bottom: 22px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        }
+    }
+    </style>
+</head>
+<body>
+    <div class="ambient" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    </div>
+
+    <div class="particles" id="particles" aria-hidden="true"></div>
+
+    <main class="app">
+    <div class="shell">
+        <header class="topbar">
+        <h1 class="title">QUIZ VALO</h1>
+        <p class="progress-text" id="progressText">Pregunta 1/20</p>
+        <div class="progress-bar" aria-hidden="true">
+            <span id="progressFill"></span>
+        </div>
+        </header>
+
+        <section class="card">
+        <div class="screen quiz-screen active" id="quizScreen">
+            <h2 class="question" id="questionText"></h2>
+            <div class="options" id="optionsContainer"></div>
+            <p class="feedback" id="feedbackText"></p>
+        </div>
+
+        <div class="screen result-screen" id="resultScreen">
+            <div class="victory-glow"></div>
+            <p class="scorebar-label">Resultado final</p>
+            <div class="result-badge" id="finalPercent">0%</div>
+            <div class="rank" id="finalRank">Iron</div>
+            <p class="message" id="finalMessage"></p>
+            <div class="scorebar" id="visualBar">░░░░░░░░░░ 0%</div>
+            <button class="restart-btn" id="restartBtn" type="button">Reiniciar quiz</button>
+        </div>
+        </section>
+    </div>
+    </main>
+
+    <aside class="hud" aria-live="polite">
+    <div class="hud-label">Tu puntuación</div>
+    <div class="hud-score" id="hudScore">0%</div>
+    </aside>
+
+    <script>
+    const questions = [
+        {
+        question: "¿Cuántas balas tiene la Stinger?",
+        options: ["18", "20", "24", "25"],
+        answer: "20"
+        },
+        {
+        question: "¿Cuál es la distancia máxima en la que la Phantom mata de 1 tiro a la cabeza?",
+        options: ["10 mts", "15 mts", "20 mts", "25 mts"],
+        answer: "15 mts"
+        },
+        {
+        question: "¿Qué mapa tiene 3 sitios para plantar?",
+        options: ["Ascent", "Split", "Lotus", "Haven"],
+        answer: "Haven"
+        },
+        {
+        question: "¿Qué agente puede revivir compañeros?",
+        options: ["Skye", "Sage", "Clove", "Viper"],
+        answer: "Sage"
+        },
+        {
+        question: "¿Qué arma mata de 1 tiro a la cabeza a cualquier distancia?",
+        options: ["Phantom", "Vandal", "Bulldog", "Guardian"],
+        answer: "Vandal"
+        },
+        {
+        question: "¿Qué rol es Jett?",
+        options: ["Duelista", "Centinela", "Iniciador", "Controlador"],
+        answer: "Duelista"
+        },
+        {
+        question: "¿Cuál es la ulti de Sova?",
+        options: ["Hunter's Fury", "Showstopper", "From the Shadows", "Resurrection"],
+        answer: "Hunter's Fury"
+        },
+        {
+        question: "¿Qué agente pone torreta?",
+        options: ["Cypher", "Killjoy", "Deadlock", "Chamber"],
+        answer: "Killjoy"
+        },
+        {
+        question: "¿Cuál es el arma más cara del juego?",
+        options: ["Odin", "Operator", "Vandal", "Ares"],
+        answer: "Operator"
+        },
+        {
+        question: "¿Qué mapa tiene teleports?",
+        options: ["Breeze", "Bind", "Sunset", "Icebox"],
+        answer: "Bind"
+        },
+        {
+        question: "¿Qué agente tiene flashes de pájaro?",
+        options: ["Skye", "Fade", "Sage", "Neon"],
+        answer: "Skye"
+        },
+        {
+        question: "¿Qué agente usa portales dimensionales?",
+        options: ["Omen", "Yoru", "Iso", "Cypher"],
+        answer: "Yoru"
+        },
+        {
+        question: "¿Qué arma tiene zoom y ráfaga secundaria?",
+        options: ["Guardian", "Bulldog", "Stinger", "Spectre"],
+        answer: "Bulldog"
+        },
+        {
+        question: "¿Cuál es el rango más alto?",
+        options: ["Ascendant", "Immortal", "Radiant", "Diamond"],
+        answer: "Radiant"
+        },
+        {
+        question: "¿Qué mapa está ambientado en Japón?",
+        options: ["Pearl", "Split", "Fracture", "Lotus"],
+        answer: "Split"
+        },
+        {
+        question: "¿Qué agente puede volverse invisible parcialmente con su ulti?",
+        options: ["Jett", "Reyna", "Clove", "Omen"],
+        answer: "Reyna"
+        },
+        {
+        question: "¿Qué shotgun automática existe en VALORANT?",
+        options: ["Bucky", "Shorty", "Judge", "Marshal"],
+        answer: "Judge"
+        },
+        {
+        question: "¿Qué agente tiene perro para stunear?",
+        options: ["Fade", "Skye", "Gekko", "Sova"],
+        answer: "Skye"
+        },
+        {
+        question: "¿Qué agente puede reposicionarse con ancla?",
+        options: ["Chamber", "Cypher", "Phoenix", "Harbor"],
+        answer: "Chamber"
+        },
+        {
+        question: "¿Qué mapa tiene puertas giratorias?",
+        options: ["Lotus", "Ascent", "Haven", "Bind"],
+        answer: "Lotus"
+        }
+    ];
+
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackText = document.getElementById("feedbackText");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const finalPercent = document.getElementById("finalPercent");
+    const finalRank = document.getElementById("finalRank");
+    const finalMessage = document.getElementById("finalMessage");
+    const visualBar = document.getElementById("visualBar");
+    const hudScore = document.getElementById("hudScore");
+    const restartBtn = document.getElementById("restartBtn");
+    const particlesLayer = document.getElementById("particles");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let locked = false;
+    let particleTimers = [];
+
+    function getRank(percentage) {
+        if (percentage <= 20) return "Iron";
+        if (percentage <= 40) return "Bronze";
+        if (percentage <= 60) return "Silver";
+        if (percentage <= 69) return "Gold";
+        if (percentage <= 85) return "Diamond";
+        return "Radiant";
+    }
+
+    function buildBar(percentage) {
+        const filled = Math.round(percentage / 10);
+        return `${"█".repeat(filled)}${"░".repeat(10 - filled)} ${percentage}%`;
+    }
+
+    function updateHud() {
+      const livePercent = Math.round((score / questions.length) * 100);
+        hudScore.textContent = `${livePercent}%`;
+    }
+
+    function updateProgress() {
+        progressText.textContent = `Pregunta ${currentQuestionIndex + 1}/${questions.length}`;
+      progressFill.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+    }
+
+    function renderQuestion() {
+        const current = questions[currentQuestionIndex];
+        locked = false;
+        feedbackText.textContent = "";
+        feedbackText.className = "feedback";
+        questionText.textContent = current.question;
+        optionsContainer.innerHTML = "";
+
+        current.options.forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option-btn";
+        button.textContent = option;
+        button.addEventListener("click", () => handleAnswer(button, option));
+        optionsContainer.appendChild(button);
+        });
+
+        updateProgress();
+    }
+
+    function handleAnswer(button, selected) {
+        if (locked) return;
+        locked = true;
+
+        const current = questions[currentQuestionIndex];
+        const isCorrect = selected === current.answer;
+        const buttons = optionsContainer.querySelectorAll(".option-btn");
+
+        buttons.forEach((btn) => {
+        btn.disabled = true;
+        if (btn.textContent === current.answer) {
+            btn.classList.add("correct");
+        }
+        });
+
+        if (isCorrect) {
+        score += 1;
+        button.classList.add("correct");
+        feedbackText.textContent = "Correcto";
+        feedbackText.className = "feedback success";
+        } else {
+        button.classList.add("wrong");
+        feedbackText.textContent = "Incorrecto";
+        feedbackText.className = "feedback error";
+        }
+
+        updateHud();
+
+        window.setTimeout(() => {
+        currentQuestionIndex += 1;
+
+        if (currentQuestionIndex < questions.length) {
+            renderQuestion();
+        } else {
+            showResults();
+        }
+        }, 1050);
+    }
+
+    function clearEffects() {
+        particleTimers.forEach((timer) => clearInterval(timer));
+        particleTimers = [];
+        particlesLayer.innerHTML = "";
+    }
+
+    function spawnParticles(count, className) {
+        for (let i = 0; i < count; i += 1) {
+        const element = document.createElement("span");
+        element.className = className;
+        element.style.left = `${Math.random() * 100}%`;
+        element.style.animationDuration = `${Math.random() * 2 + 2.8}s`;
+        element.style.setProperty("--drift", `${Math.random() * 200 - 100}px`);
+
+        if (className === "confetti") {
+            const palette = ["#ff4655", "#76f3ff", "#ffffff", "#ffbe55"];
+          element.style.background = palette[Math.floor(Math.random() * palette.length)];
+        }
+
+        particlesLayer.appendChild(element);
+        window.setTimeout(() => element.remove(), 5200);
+        }
+    }
+
+    function launchVictoryEffects() {
+        clearEffects();
+        spawnParticles(30, "particle");
+        spawnParticles(36, "confetti");
+
+        particleTimers.push(window.setInterval(() => spawnParticles(12, "particle"), 900));
+        particleTimers.push(window.setInterval(() => spawnParticles(14, "confetti"), 1300));
+    }
+
+    function showResults() {
+      const percentage = Math.round((score / questions.length) * 100);
+        const rank = getRank(percentage);
+        const win = percentage >= 70;
+
+        quizScreen.classList.remove("active");
+        resultScreen.classList.add("active");
+        resultScreen.classList.toggle("victory", win);
+
+        progressText.textContent = `Quiz completado ${questions.length}/${questions.length}`;
+        progressFill.style.width = "100%";
+
+        finalPercent.textContent = `${percentage}%`;
+        finalRank.textContent = rank;
+        finalMessage.textContent = win
+        ? "Felicidades, sabés del juego, solo te faltan las manos para jugar bien Fran 😎🔥"
+        : "Sos un manco choto, peor que Valentina 💀";
+        visualBar.textContent = buildBar(percentage);
+        hudScore.textContent = `${percentage}%`;
+
+        if (win) {
+        launchVictoryEffects();
+        } else {
+        clearEffects();
+        }
+    }
+
+    function restartQuiz() {
+        clearEffects();
+        currentQuestionIndex = 0;
+        score = 0;
+        locked = false;
+        resultScreen.classList.remove("active", "victory");
+        quizScreen.classList.add("active");
+        updateHud();
+        renderQuestion();
+    }
+
+    restartBtn.addEventListener("click", restartQuiz);
+
+    updateHud();
+    renderQuestion();
+    </script>
+</body>
+</html>
